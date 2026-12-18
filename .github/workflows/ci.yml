@@ -1,0 +1,53 @@
+# Utpost – CI (CI-labben v.39)
+# Körs på varje PR mot main och varje push till main.
+# Rött i något jobb = PR:en får inte mergas (rulesetet på main kräver "Kvalitet" och "Bygg").
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# GITHUB_TOKEN behöver bara läsa repot.
+permissions:
+  contents: read
+
+# En ny push till samma branch avbryter körningen som pågår.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Kvalitet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # npm ci, inte npm install: exakt de versioner som står i package-lock.json
+      - run: npm ci
+      # Inga --fix eller --write här: CI ska säga ja eller nej, inte ändra kod
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+
+  build:
+    name: Bygg
+    runs-on: ubuntu-latest # parallellt med Kvalitet, de behöver inte varandra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist
+          retention-days: 7
