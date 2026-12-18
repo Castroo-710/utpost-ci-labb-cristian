@@ -7,6 +7,7 @@ const guides = ref([])
 const query = ref('')
 const loading = ref(true)
 const error = ref(null)
+const maxResults = 50
 
 const load = async () => {
   loading.value = true
@@ -24,10 +25,10 @@ onMounted(load)
 
 const visible = computed(() => {
   const q = query.value.trim().toLowerCase()
-  if (!q) return guides.value
-  return guides.value.filter(
-    (g) => g.title.toLowerCase().includes(q) || g.region.toLowerCase().includes(q),
-  )
+  if (!q) return guides.value.slice(0, maxResults)
+  return guides.value
+    .filter((g) => g.title.toLowerCase().includes(q) || g.region.toLowerCase().includes(q))
+    .slice(0, maxResults)
 })
 </script>
 
