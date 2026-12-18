@@ -25,10 +25,10 @@ onMounted(load)
 
 const visible = computed(() => {
   const q = query.value.trim().toLowerCase()
-  if (!q) return guides.value
-  return guides.value.filter(
-    (g) => g.title.toLowerCase().includes(q) || g.region.toLowerCase().includes(q),
-  )
+  if (!q) return guides.value.slice(0, maxResults)
+  return guides.value
+    .filter((g) => g.title.toLowerCase().includes(q) || g.region.toLowerCase().includes(q))
+    .slice(0, maxResults)
 })
 </script>
 
